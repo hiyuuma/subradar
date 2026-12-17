@@ -59,6 +59,27 @@
     return daysFromCivil(parts.year, parts.month, parts.day);
   }
 
+  function civilFromSerialDay(serial) {
+    const shifted = serial + 719468;
+    const era = Math.floor(shifted / 146097);
+    const dayOfEra = shifted - era * 146097;
+    const yearOfEra = Math.floor(
+      (dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365,
+    );
+    const year = yearOfEra + era * 400;
+    const dayOfYear = dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
+    const monthPrime = Math.floor((5 * dayOfYear + 2) / 153);
+    const day = dayOfYear - Math.floor((153 * monthPrime + 2) / 5) + 1;
+    const month = monthPrime + (monthPrime < 10 ? 3 : -9);
+    return { year: month <= 2 ? year + 1 : year, month, day };
+  }
+
+  function addDays(dateString, daysToAdd) {
+    if (!Number.isInteger(daysToAdd)) throw new Error('daysToAdd must be an integer');
+    const parts = civilFromSerialDay(serialDay(dateString) + daysToAdd);
+    return toDateString(parts.year, parts.month, parts.day);
+  }
+
   function compareDateStrings(a, b) {
     return serialDay(a) - serialDay(b);
   }
@@ -166,6 +187,7 @@
     parseDateParts,
     isValidDateString,
     toDateString,
+    addDays,
     compareDateStrings,
     daysBetween,
     daysUntil,

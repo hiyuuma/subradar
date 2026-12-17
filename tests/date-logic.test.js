@@ -64,6 +64,13 @@ test('月額換算は通貨別に集計し一回限りと終了を除く', () =>
   assert.deepEqual(totals, { JPY: 2200, USD: 1 });
 });
 
+test('日数の加算は月またぎと年またぎを処理する', () => {
+  assert.equal(logic.addDays('2024-02-28', 1), '2024-02-29');
+  assert.equal(logic.addDays('2024-02-29', 1), '2024-03-01');
+  assert.equal(logic.addDays('2024-12-31', 1), '2025-01-01');
+  assert.equal(logic.addDays('2025-01-01', -1), '2024-12-31');
+});
+
 test('不正な日付文字列を検出する', () => {
   assert.equal(logic.isValidDateString('2024-02-29'), true);
   assert.equal(logic.isValidDateString('2023-02-29'), false);

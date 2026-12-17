@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubRadar</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="date-logic.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>SubRadar</h1>
+      <p class="header-note">サブスクとクレジットの期限を、このブラウザだけで管理します。</p>
+    </div>
+    <div class="header-actions" aria-label="データ操作">
+      <button type="button" id="export-button">エクスポート</button>
+      <button type="button" id="import-button">インポート</button>
+      <input type="file" id="import-file" class="visually-hidden" accept="application/json,.json" aria-hidden="true" tabindex="-1">
+    </div>
+  </header>
+
+  <main>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="validation-announcer" class="visually-hidden" aria-live="polite"></div>
+
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">月額換算</h2>
+      <dl class="totals">
+        <div class="total">
+          <dt>JPY</dt>
+          <dd id="total-jpy">¥0</dd>
+        </div>
+        <div class="total">
+          <dt>USD</dt>
+          <dd id="total-usd">$0.00</dd>
+        </div>
+      </dl>
+    </section>
+
+    <details class="entry-panel" id="entry-panel">
+      <summary id="entry-summary">項目を追加</summary>
+      <form id="item-form" aria-labelledby="form-title">
+        <h2 id="form-title">項目を追加</h2>
+        <input type="hidden" id="item-id" name="id">
+
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="item-name">名前</label>
+            <input type="text" id="item-name" name="name" maxlength="80" required data-error="name-error">
+            <div class="error-msg" id="name-error">エラー: 名前を入力してください。</div>
+          </div>
+
+          <div class="field">
+            <label for="item-type">種別</label>
+            <select id="item-type" name="type" required>
+              <option value="subscription">サブスク</option>
+              <option value="credit">クレジット</option>
+              <option value="other">その他</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="item-status">状態</label>
+            <select id="item-status" name="status" required>
+              <option value="active">有効</option>
+              <option value="cancelled">解約予定</option>
+              <option value="ended">終了</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="item-amount">金額</label>
+            <input type="number" id="item-amount" name="amount" min="0" step="0.01" inputmode="decimal" required data-error="amount-error">
+            <div class="error-msg" id="amount-error">エラー: 0以上の数値を入力してください。</div>
+          </div>
+
+          <div class="field">
+            <label for="item-currency">通貨</label>
+            <select id="item-currency" name="currency" required>
+              <option value="JPY">JPY</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="item-cycle">周期</label>
+            <select id="item-cycle" name="cycle" required>
+              <option value="monthly">月額</option>
+              <option value="yearly">年額</option>
+              <option value="once">一回限り</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="item-due-date">次回更新日または失効日</label>
+            <input type="date" id="item-due-date" name="dueDate" required data-error="date-error">
+            <div class="error-msg" id="date-error">エラー: 日付を選択してください。</div>
+          </div>
+
+          <div class="field field-wide">
+            <label for="item-memo">メモ</label>
+            <textarea id="item-memo" name="memo" rows="3" maxlength="500"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-button" class="primary">保存</button>
+          <button type="button" id="cancel-button">入力をクリア</button>
+        </div>
+      </form>
+    </details>
+
+    <section class="empty-state" id="empty-state" hidden>
+      <h2>データがありません</h2>
+      <p>汎用の例を読み込んで画面を確認できます。</p>
+      <button type="button" id="sample-button" class="primary">サンプルを表示</button>
+    </section>
+
+    <section class="deadline-list" aria-labelledby="list-heading">
+      <h2 id="list-heading" tabindex="-1">期限</h2>
+      <div id="groups"></div>
+    </section>
+  </main>
+
+  <dialog id="delete-dialog" class="confirm-dialog">
+    <form method="dialog">
+      <h2>項目を削除</h2>
+      <p id="delete-message"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">キャンセル</button>
+        <button type="submit" value="delete" class="danger-button">削除</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
